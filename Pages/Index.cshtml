@@ -108,14 +108,18 @@
                     {
                         <div class="col-md-4 col-lg-2">
                             <div class="card h-100 border-0 shadow-sm">
-                                @if (!string.IsNullOrEmpty(book.CoverImage))
-                                {
-                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
-                                }
-                                <div class="card-body p-2">
-                                    <h6 class="card-title small mb-1">@book.Title</h6>
-                                    <p class="card-text small text-muted mb-1">@book.Author</p>
-                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                <a asp-page="/Books/Details" asp-route-id="@book.Id" class="text-decoration-none">
+                                    @if (!string.IsNullOrEmpty(book.CoverImage))
+                                    {
+                                        <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                    }
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title small mb-1 text-dark">@book.Title</h6>
+                                        <p class="card-text small text-muted mb-1">@book.Author</p>
+                                        <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                    </div>
+                                </a>
+                                <div class="card-body pt-0 p-2">
                                     <div class="d-flex gap-1">
                                         <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
                                             <input type="hidden" name="bookId" value="@book.Id" />
@@ -147,14 +151,18 @@
                     {
                         <div class="col-md-4 col-lg-2">
                             <div class="card h-100 border-0 shadow-sm">
-                                @if (!string.IsNullOrEmpty(book.CoverImage))
-                                {
-                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
-                                }
-                                <div class="card-body p-2">
-                                    <h6 class="card-title small mb-1">@book.Title</h6>
-                                    <p class="card-text small text-muted mb-1">@book.Author</p>
-                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                <a asp-page="/Books/Details" asp-route-id="@book.Id" class="text-decoration-none">
+                                    @if (!string.IsNullOrEmpty(book.CoverImage))
+                                    {
+                                        <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                    }
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title small mb-1 text-dark">@book.Title</h6>
+                                        <p class="card-text small text-muted mb-1">@book.Author</p>
+                                        <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                    </div>
+                                </a>
+                                <div class="card-body pt-0 p-2">
                                     <div class="d-flex gap-1">
                                         <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
                                             <input type="hidden" name="bookId" value="@book.Id" />
@@ -188,20 +196,22 @@
                     {
                         <div class="col-md-4 col-lg-2">
                             <div class="card h-100 border-0 shadow-sm">
-                                @if (!string.IsNullOrEmpty(book.CoverImage))
-                                {
-                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
-                                }
-                                <div class="card-body p-2">
-                                    <h6 class="card-title small mb-1">@book.Title</h6>
-                                    <p class="card-text small text-muted mb-1">@book.Author</p>
-                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
-                                    <div class="text-center">
-                                        <a asp-page="/Books" class="btn btn-primary btn-sm">
-                                            <i class="fas fa-eye"></i> View
-                                        </a>
+                                <a asp-page="/Books/Details" asp-route-id="@book.Id" class="text-decoration-none">
+                                    @if (!string.IsNullOrEmpty(book.CoverImage))
+                                    {
+                                        <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                    }
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title small mb-1 text-dark">@book.Title</h6>
+                                        <p class="card-text small text-muted mb-1">@book.Author</p>
+                                        <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                        <div class="text-center">
+                                            <span class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i> View Details
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
+                                </a>
                             </div>
                         </div>
                     }

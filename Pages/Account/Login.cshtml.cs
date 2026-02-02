@@ -9,10 +9,12 @@ namespace BookStore.Pages.Account
     public class LoginModel : PageModel
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public LoginModel(SignInManager<ApplicationUser> signInManager)
+        public LoginModel(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager)
         {
             _signInManager = signInManager;
+            _userManager = userManager;
         }
 
         [BindProperty]
@@ -37,7 +39,14 @@ namespace BookStore.Pages.Account
             var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, false, false);
 
             if (result.Succeeded)
+            {
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+                if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
+                {
+                    return RedirectToPage("/AdminDashboard");
+                }
                 return RedirectToPage("/Index");
+            }
 
             ModelState.AddModelError(string.Empty, "Invalid login attempt.");
             return Page();

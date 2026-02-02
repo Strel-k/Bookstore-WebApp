@@ -223,3 +223,4 @@ C:\Users\Strelok\Documents\C#\BookStore\obj\Debug\net10.0\BookStore.genruntimeco
 C:\Users\Strelok\Documents\C#\BookStore\obj\Debug\net10.0\ref\BookStore.dll
 c:\Users\Strelok\Documents\C#\BookStore\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
 C:\Users\Strelok\Documents\C#\BookStore\obj\Debug\net10.0\compressed\02wuhz81vl-{0}-jjbvba081w-jjbvba081w.gz
+C:\Users\Strelok\Documents\C#\Bookstore\obj\Debug\net10.0\BookStore.sourcelink.json

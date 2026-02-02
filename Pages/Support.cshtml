@@ -1,0 +1,169 @@
+@page
+@model BookStore.Pages.SupportModel
+@{
+    ViewData["Title"] = "Customer Support";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <h2><i class="fas fa-headset"></i> Customer Support</h2>
+            <p class="text-muted">Need help? Create a support ticket and our team will assist you.</p>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Create New Ticket -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-plus"></i> Create New Support Ticket</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="CreateTicket">
+                        <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            <input asp-for="NewTicket.Subject" class="form-control" placeholder="Brief description of your issue" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            <select asp-for="NewTicket.Priority" class="form-select">
+                                <option value="Low">Low - General inquiry</option>
+                                <option value="Medium" selected>Medium - Standard issue</option>
+                                <option value="High">High - Urgent issue</option>
+                                <option value="Critical">Critical - System down</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea asp-for="NewTicket.Message" class="form-control" rows="5" 
+                                      placeholder="Please describe your issue in detail..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Ticket
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- My Tickets -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-ticket-alt"></i> My Support Tickets (@Model.MyTickets.Count)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.MyTickets.Any())
+                    {
+                        @foreach (var ticket in Model.MyTickets)
+                        {
+                            <div class="card mb-3 @GetTicketCardClass(ticket.Status)">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title">
+                                                <strong>Ticket #@ticket.Id: @ticket.Subject</strong>
+                                                <span class="badge @GetPriorityBadge(ticket.Priority) ms-2">@ticket.Priority</span>
+                                            </h6>
+                                            <p class="card-text">@ticket.Message</p>
+                                            @if (!string.IsNullOrEmpty(ticket.AdminResponse))
+                                            {
+                                                <div class="alert alert-info mt-2">
+                                                    <strong><i class="fas fa-reply"></i> Admin Response:</strong><br>
+                                                    @ticket.AdminResponse
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge @GetStatusBadge(ticket.Status) mb-2">@ticket.Status</span>
+                                            <br><small class="text-muted">@ticket.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                            @if (ticket.ResolvedAt.HasValue)
+                                            {
+                                                <br><small class="text-success">Resolved: @ticket.ResolvedAt.Value.ToString("MMM dd, yyyy")</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> You haven't created any support tickets yet.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Sidebar -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-question-circle"></i> Quick Help</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Common Issues:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-chevron-right text-primary"></i> Order not received</li>
+                        <li><i class="fas fa-chevron-right text-primary"></i> Payment issues</li>
+                        <li><i class="fas fa-chevron-right text-primary"></i> Account problems</li>
+                        <li><i class="fas fa-chevron-right text-primary"></i> Book recommendations</li>
+                        <li><i class="fas fa-chevron-right text-primary"></i> Technical support</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Response Times:</h6>
+                    <ul class="list-unstyled small">
+                        <li><span class="badge bg-danger">Critical</span> - Within 1 hour</li>
+                        <li><span class="badge bg-warning">High</span> - Within 4 hours</li>
+                        <li><span class="badge bg-info">Medium</span> - Within 24 hours</li>
+                        <li><span class="badge bg-secondary">Low</span> - Within 48 hours</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetTicketCardClass(string status)
+    {
+        return status switch
+        {
+            "Resolved" => "border-success",
+            "InProgress" => "border-warning",
+            "Closed" => "border-secondary",
+            _ => "border-primary"
+        };
+    }
+
+    private string GetPriorityBadge(string priority)
+    {
+        return priority switch
+        {
+            "Critical" => "bg-danger",
+            "High" => "bg-warning",
+            "Medium" => "bg-info",
+            "Low" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusBadge(string status)
+    {
+        return status switch
+        {
+            "Open" => "bg-primary",
+            "InProgress" => "bg-warning",
+            "Resolved" => "bg-success",
+            "Closed" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}

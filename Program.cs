@@ -18,6 +18,12 @@ builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddHttpClient<AzureMLService>();
 builder.Services.AddScoped<SimpleMLService>();
 
+// Admin Services
+builder.Services.AddScoped<AdminAnalyticsService>();
+builder.Services.AddScoped<UserManagementService>();
+builder.Services.AddScoped<ContentManagementService>();
+builder.Services.AddScoped<SystemAdminService>();
+
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;

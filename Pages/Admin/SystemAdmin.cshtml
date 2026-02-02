@@ -1,0 +1,202 @@
+@page
+@model BookStore.Pages.Admin.SystemAdminModel
+@{
+    ViewData["Title"] = "System Administration";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-cogs"></i> System Administration</h2>
+        <a asp-page="/AdminDashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- System Health Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.SystemHealth.TotalBooks</h4>
+                            <p class="mb-0">Total Books</p>
+                        </div>
+                        <i class="fas fa-book fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.SystemHealth.TotalUsers</h4>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.SystemHealth.TotalOrders</h4>
+                            <p class="mb-0">Total Orders</p>
+                        </div>
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card @(Model.SystemHealth.ErrorsLast24Hours > 10 ? "bg-danger" : "bg-warning") text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@Model.SystemHealth.ErrorsLast24Hours</h4>
+                            <p class="mb-0">Errors (24h)</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-heartbeat"></i> System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-database fa-2x text-success me-3"></i>
+                                <div>
+                                    <h6>Database Status</h6>
+                                    <span class="badge bg-success">@Model.SystemHealth.DatabaseStatus</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-save fa-2x text-info me-3"></i>
+                                <div>
+                                    <h6>Last Backup</h6>
+                                    <small class="text-muted">@Model.SystemHealth.LastBackup.ToString("MMM dd, yyyy HH:mm")</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-server fa-2x text-primary me-3"></i>
+                                <div>
+                                    <h6>Server Status</h6>
+                                    <span class="badge bg-success">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Logs -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5><i class="fas fa-list"></i> Recent System Logs (Last 50)</h5>
+            <form method="post" asp-page-handler="ClearLogs" class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm" 
+                        onclick="return confirm('Clear all system logs? This action cannot be undone.')">
+                    <i class="fas fa-trash"></i> Clear Logs
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            @if (Model.RecentLogs.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Level</th>
+                                <th>Message</th>
+                                <th>User</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.RecentLogs)
+                            {
+                                <tr class="@GetLogRowClass(log.Level)">
+                                    <td>@log.CreatedAt.ToString("MMM dd HH:mm:ss")</td>
+                                    <td>
+                                        <span class="badge @GetLogBadgeClass(log.Level)">@log.Level</span>
+                                    </td>
+                                    <td>
+                                        @log.Message
+                                        @if (!string.IsNullOrEmpty(log.Exception))
+                                        {
+                                            <br><small class="text-danger">@log.Exception</small>
+                                        }
+                                    </td>
+                                    <td>@(log.User?.UserName ?? "System")</td>
+                                    <td>@log.IPAddress</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No system logs available.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetLogRowClass(string level)
+    {
+        return level switch
+        {
+            "Error" => "table-danger",
+            "Warning" => "table-warning",
+            "Critical" => "table-danger",
+            _ => ""
+        };
+    }
+
+    private string GetLogBadgeClass(string level)
+    {
+        return level switch
+        {
+            "Info" => "bg-info",
+            "Warning" => "bg-warning",
+            "Error" => "bg-danger",
+            "Critical" => "bg-dark",
+            _ => "bg-secondary"
+        };
+    }
+}

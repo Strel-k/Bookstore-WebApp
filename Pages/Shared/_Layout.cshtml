@@ -102,23 +102,53 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-page="/Index"><i class="fas fa-home"></i> Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-page="/Books"><i class="fas fa-book"></i> Books</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-page="/Wishlist"><i class="fas fa-heart"></i> Wishlist</a>
+                                <a class="nav-link" asp-page="/AdminDashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-page="/Cart"><i class="fas fa-shopping-cart"></i> Cart</a>
+                                <a class="nav-link" asp-page="/Admin/UserManagement"><i class="fas fa-users"></i> Users</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-page="/Orders"><i class="fas fa-shopping-bag"></i> Orders</a>
+                                <a class="nav-link" asp-page="/Admin/Analytics"><i class="fas fa-chart-bar"></i> Analytics</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Admin/ContentManagement"><i class="fas fa-edit"></i> Content</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Admin/SupportTickets"><i class="fas fa-headset"></i> Support</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Admin/InventoryManagement"><i class="fas fa-boxes"></i> Inventory</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Index"><i class="fas fa-store"></i> View Store</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Index"><i class="fas fa-home"></i> Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Books"><i class="fas fa-book"></i> Books</a>
+                            </li>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Wishlist"><i class="fas fa-heart"></i> Wishlist</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Cart"><i class="fas fa-shopping-cart"></i> Cart</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Orders"><i class="fas fa-shopping-bag"></i> Orders</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Support"><i class="fas fa-headset"></i> Support</a>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">
