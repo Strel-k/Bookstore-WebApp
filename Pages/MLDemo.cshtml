@@ -1,0 +1,210 @@
+@page
+@model BookStore.Pages.MLDemoModel
+@{
+    ViewData["Title"] = "Machine Learning Demo";
+}
+
+<div class="container mt-4">
+    <h2><i class="fas fa-robot"></i> Machine Learning Demo</h2>
+    <p class="text-muted">See AI-powered recommendations and analytics in action!</p>
+
+    <div class="row">
+        <!-- Customer Segmentation -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-users"></i> Customer Segmentation</h5>
+                </div>
+                <div class="card-body">
+                    <h4 class="text-center">
+                        <span class="badge bg-success">@Model.CustomerSegment</span>
+                    </h4>
+                    <p class="text-muted">AI analyzed your purchase history to categorize you.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Analysis -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-chart-line"></i> Book Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AnalyzeBook">
+                        <div class="mb-3">
+                            <label asp-for="SelectedBookId" class="form-label">Select Book:</label>
+                            <select asp-for="SelectedBookId" class="form-select">
+                                @foreach (var book in ViewContext.HttpContext.RequestServices.GetService<BookStore.Data.AppDbContext>()!.Books.Take(10))
+                                {
+                                    <option value="@book.Id">@book.Title</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-info">Analyze with AI</button>
+                    </form>
+                    
+                    @if (Model.DemandForecast > 0)
+                    {
+                        <hr>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <h6>30-Day Demand</h6>
+                                <span class="badge bg-warning">@Model.DemandForecast units</span>
+                            </div>
+                            <div class="col-6">
+                                <h6>Optimal Price</h6>
+                                <span class="badge bg-success">$@Model.OptimalPrice.ToString("F2")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collaborative Filtering -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5><i class="fas fa-users-cog"></i> Collaborative Filtering Recommendations</h5>
+            <small>Based on users with similar purchase patterns</small>
+        </div>
+        <div class="card-body">
+            @if (Model.CollaborativeRecommendations.Any())
+            {
+                <div class="row">
+                    @foreach (var book in Model.CollaborativeRecommendations)
+                    {
+                        <div class="col-md-2 mb-3">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage" class="card-img-top" style="height: 120px; object-fit: cover;" alt="@book.Title">
+                                }
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small">@book.Title</h6>
+                                    <p class="card-text small text-muted">@book.Author</p>
+                                    <p class="text-primary">$@book.Price.ToString("F2")</p>
+                                    <div class="d-flex gap-1">
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToCart" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-success btn-sm w-100" @(book.Stock <= 0 ? "disabled" : "")>
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Make some purchases to see collaborative recommendations!
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Content-Based Filtering -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5><i class="fas fa-book"></i> Content-Based Recommendations</h5>
+            <small>Books similar to your selected book</small>
+        </div>
+        <div class="card-body">
+            @if (Model.ContentBasedRecommendations.Any())
+            {
+                <div class="row">
+                    @foreach (var book in Model.ContentBasedRecommendations)
+                    {
+                        <div class="col-md-2 mb-3">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage" class="card-img-top" style="height: 120px; object-fit: cover;" alt="@book.Title">
+                                }
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small">@book.Title</h6>
+                                    <p class="card-text small text-muted">@book.Author</p>
+                                    <p class="text-primary">$@book.Price.ToString("F2")</p>
+                                    <div class="small">
+                                        @if (book.Reviews.Any())
+                                        {
+                                            var rating = book.AverageRating;
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="fas fa-star @(i <= rating ? "text-warning" : "text-muted")"></i>
+                                            }
+                                        }
+                                    </div>
+                                    <div class="d-flex gap-1 mt-2">
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToCart" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-success btn-sm w-100" @(book.Stock <= 0 ? "disabled" : "")>
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Select a book above to see similar recommendations!
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5><i class="fas fa-cogs"></i> How Our AI Works</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6><i class="fas fa-users"></i> Collaborative Filtering</h6>
+                    <p class="small">Analyzes purchase patterns of similar users to recommend books you might like.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6><i class="fas fa-tags"></i> Content-Based Filtering</h6>
+                    <p class="small">Compares book features (category, author, rating, price) to find similar books.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6><i class="fas fa-chart-bar"></i> Predictive Analytics</h6>
+                    <p class="small">Uses historical data to forecast demand and optimize pricing strategies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card-header i {
+    margin-right: 8px;
+}
+.badge {
+    font-size: 1rem;
+    padding: 8px 12px;
+}
+</style>

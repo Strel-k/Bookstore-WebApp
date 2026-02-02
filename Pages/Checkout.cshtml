@@ -1,0 +1,142 @@
+@page
+@model BookStore.Pages.CheckoutModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Checkout</h2>
+            
+            <form method="post" asp-page-handler="ProcessOrder">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Shipping Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Form.FullName" class="form-label">Full Name</label>
+                                    <input asp-for="Form.FullName" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Form.Email" class="form-label">Email</label>
+                                    <input asp-for="Form.Email" type="email" class="form-control" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Form.Address" class="form-label">Address</label>
+                            <input asp-for="Form.Address" class="form-control" required />
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Form.City" class="form-label">City</label>
+                                    <input asp-for="Form.City" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Form.PostalCode" class="form-label">Postal Code</label>
+                                    <input asp-for="Form.PostalCode" class="form-control" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Payment Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="Form.PaymentMethod" class="form-label">Payment Method</label>
+                            <select asp-for="Form.PaymentMethod" class="form-select">
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="PayPal">PayPal</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Form.CardNumber" class="form-label">Card Number</label>
+                                    <input asp-for="Form.CardNumber" class="form-control" placeholder="**** **** **** 1234" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="Form.ExpiryDate" class="form-label">Expiry</label>
+                                    <input asp-for="Form.ExpiryDate" class="form-control" placeholder="MM/YY" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="Form.CVV" class="form-label">CVV</label>
+                                    <input asp-for="Form.CVV" class="form-control" placeholder="123" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">Place Order - $@Model.Total.ToString("F2")</button>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>@item.Book!.Title x @item.Quantity</span>
+                            <span>$@((item.Book.Price * item.Quantity).ToString("F2"))</span>
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span>$@Model.Subtotal.ToString("F2")</span>
+                    </div>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between text-success">
+                            <span>Discount:</span>
+                            <span>-$@Model.DiscountAmount.ToString("F2")</span>
+                        </div>
+                    }
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold">
+                        <span>Total:</span>
+                        <span>$@Model.Total.ToString("F2")</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6>Have a Coupon?</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="ApplyCoupon">
+                        <div class="input-group">
+                            <input asp-for="Form.CouponCode" class="form-control" placeholder="Enter coupon code" />
+                            <button type="submit" class="btn btn-outline-primary">Apply</button>
+                        </div>
+                    </form>
+                    <small class="text-muted">Try: WELCOME10, SAVE5, BOOKWORM</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,102 @@
+﻿@page
+@model BookStore.Pages.BooksModel
+@{
+    ViewData["Title"] = "Books";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-book"></i> Our Collection</h1>
+    <div>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+        {
+            <form method="post" class="d-inline me-2">
+                <div class="input-group">
+                    <select name="categoryId" class="form-select" style="max-width: 200px;">
+                        <option value="">General Books</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">@category.Name</option>
+                        }
+                    </select>
+                    <button type="submit" asp-page-handler="LoadApiBooks" class="btn btn-success">
+                        <i class="fas fa-download"></i> Load Books
+                    </button>
+                </div>
+            </form>
+            <a asp-page="/Books/Create" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Book
+            </a>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3" id="searchForm">
+            <div class="col-md-4">
+                <label class="form-label"><i class="fas fa-search"></i> Search</label>
+                <input type="text" class="form-control" id="searchTerm" name="SearchTerm" value="@Model.SearchTerm" placeholder="Search by title or author..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="fas fa-filter"></i> Category</label>
+                <select class="form-select" id="categoryFilter" name="CategoryFilter">
+                    <option value="">All Categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(Model.CategoryFilter == category.Id)">@category.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="fas fa-sort"></i> Sort By</label>
+                <select class="form-select" id="sortBy" name="SortBy">
+                    <option value="" selected="@(Model.SortBy == null)">Default</option>
+                    <option value="title" selected="@(Model.SortBy == "title")">Title</option>
+                    <option value="author" selected="@(Model.SortBy == "author")">Author</option>
+                    <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                    <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="booksContainer">
+    <partial name="_BooksList" model="Model" />
+</div>
+
+@section Scripts {
+    <script>
+        let searchTimeout;
+        
+        function performSearch() {
+            const searchTerm = $('#searchTerm').val();
+            const categoryFilter = $('#categoryFilter').val();
+            const sortBy = $('#sortBy').val();
+            
+            $.get('/Books', {
+                handler: 'Search',
+                searchTerm: searchTerm,
+                categoryFilter: categoryFilter,
+                sortBy: sortBy
+            }, function(data) {
+                $('#booksContainer').html(data);
+            });
+        }
+        
+        $('#searchTerm').on('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(performSearch, 300);
+        });
+        
+        $('#categoryFilter, #sortBy').on('change', performSearch);
+    </script>
+}

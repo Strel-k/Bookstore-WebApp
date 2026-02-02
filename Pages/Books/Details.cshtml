@@ -1,0 +1,181 @@
+@page
+@model BookStore.Pages.Books.DetailsModel
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow">
+            @if (!string.IsNullOrEmpty(Model.Book.CoverImage))
+            {
+                <img src="@Model.Book.CoverImage" class="card-img-top" alt="@Model.Book.Title" style="height: 400px; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-book fa-5x text-white"></i>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h1><i class="fas fa-book-open"></i> @Model.Book.Title</h1>
+        <h4 class="text-muted"><i class="fas fa-user"></i> by @Model.Book.Author</h4>
+        
+        @if (Model.Reviews.Any())
+        {
+            <div class="mb-3">
+                <span class="text-warning">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Model.AverageRating)
+                        {
+                            <i class="fas fa-star"></i>
+                        }
+                        else
+                        {
+                            <i class="far fa-star"></i>
+                        }
+                    }
+                </span>
+                <span class="ms-2">@Model.AverageRating.ToString("F1") (@Model.Reviews.Count reviews)</span>
+            </div>
+        }
+        
+        <hr />
+        
+        <dl class="row">
+            @if (Model.Book.Category != null)
+            {
+                <dt class="col-sm-3"><i class="fas fa-tag"></i> Category</dt>
+                <dd class="col-sm-9"><span class="badge bg-info">@Model.Book.Category.Name</span></dd>
+            }
+            
+            <dt class="col-sm-3"><i class="fas fa-barcode"></i> ISBN</dt>
+            <dd class="col-sm-9">@Model.Book.ISBN</dd>
+            
+            @if (Model.Book.PublishedYear.HasValue)
+            {
+                <dt class="col-sm-3"><i class="fas fa-calendar"></i> Published</dt>
+                <dd class="col-sm-9">@Model.Book.PublishedYear</dd>
+            }
+            
+            <dt class="col-sm-3"><i class="fas fa-dollar-sign"></i> Price</dt>
+            <dd class="col-sm-9"><strong class="text-success fs-4">$@Model.Book.Price.ToString("F2")</strong></dd>
+            
+            <dt class="col-sm-3"><i class="fas fa-boxes"></i> Stock</dt>
+            <dd class="col-sm-9">
+                <span class="badge @(Model.Book.Stock > 0 ? "bg-success" : "bg-danger") fs-6">
+                    @Model.Book.Stock units
+                </span>
+            </dd>
+        </dl>
+        
+        @if (!string.IsNullOrEmpty(Model.Book.Description))
+        {
+            <h5><i class="fas fa-info-circle"></i> Description</h5>
+            <p>@Model.Book.Description</p>
+        }
+        
+        <div class="mt-4">
+            @if (User.Identity?.IsAuthenticated == true && Model.Book.Stock > 0)
+            {
+                <form method="post" asp-page="/Books" asp-page-handler="AddToCart" class="d-inline">
+                    <input type="hidden" name="bookId" value="@Model.Book.Id" />
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </form>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+            {
+                <a asp-page="/Books/Edit" asp-route-id="@Model.Book.Id" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+            }
+            <a asp-page="/Books" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h3><i class="fas fa-comments"></i> Reviews</h3>
+        <hr />
+        
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Write a Review</h5>
+                    <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Book.Id">
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <select asp-for="Rating" class="form-select" required>
+                                <option value="">Select rating...</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Terrible</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Comment</label>
+                            <textarea asp-for="Comment" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        
+        @if (Model.Reviews.Any())
+        {
+            @foreach (var review in Model.Reviews)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h6>@review.User.UserName</h6>
+                            <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
+                        </div>
+                        <div class="text-warning mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star"></i>
+                                }
+                            }
+                        </div>
+                        <p class="mb-0">@review.Comment</p>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No reviews yet. Be the first to review this book!
+            </div>
+        }
+    </div>
+</div>

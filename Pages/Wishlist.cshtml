@@ -1,0 +1,81 @@
+@page
+@model BookStore.Pages.WishlistModel
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="container mt-4">
+    <h2>My Wishlist</h2>
+    
+    @if (!Model.WishlistItems.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-heart fa-3x text-muted mb-3"></i>
+            <h4>Your wishlist is empty</h4>
+            <p class="text-muted">Save books you love for later!</p>
+            <a href="/Books" class="btn btn-primary">Browse Books</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model.WishlistItems)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(item.Book!.CoverImage))
+                        {
+                            <img src="@item.Book.CoverImage" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@item.Book.Title">
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">@item.Book.Title</h6>
+                            <p class="card-text text-muted small">by @item.Book.Author</p>
+                            <p class="card-text">
+                                <span class="badge bg-secondary">@item.Book.Category?.Name</span>
+                            </p>
+                            <div class="mb-2">
+                                @if (item.Book.Reviews.Any())
+                                {
+                                    var rating = item.Book.AverageRating;
+                                    <div class="d-flex align-items-center">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="fas fa-star @(i <= rating ? "text-warning" : "text-muted")"></i>
+                                        }
+                                        <small class="ms-2">(@item.Book.Reviews.Count reviews)</small>
+                                    </div>
+                                }
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="h5 mb-0 text-primary">$@item.Book.Price.ToString("F2")</span>
+                                    @if (item.Book.IsLowStock)
+                                    {
+                                        <span class="badge bg-warning">Low Stock</span>
+                                    }
+                                </div>
+                                <div class="btn-group w-100">
+                                    <form method="post" asp-page-handler="MoveToCart" class="flex-fill">
+                                        <input type="hidden" name="wishlistId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-primary btn-sm w-100" @(item.Book.Stock <= 0 ? "disabled" : "")>
+                                            @(item.Book.Stock <= 0 ? "Out of Stock" : "Move to Cart")
+                                        </button>
+                                    </form>
+                                    <form method="post" asp-page-handler="RemoveFromWishlist" class="ms-1">
+                                        <input type="hidden" name="wishlistId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted small">
+                            Added @item.CreatedAt.ToString("MMM dd, yyyy")
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

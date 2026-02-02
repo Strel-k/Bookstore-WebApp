@@ -1,0 +1,242 @@
+﻿@page
+@model BookStore.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-3 fw-bold mb-4">
+        <i class="fas fa-book-reader text-primary"></i> Welcome to BookStore
+    </h1>
+    <p class="lead text-muted mb-5">Discover your next favorite book from our curated collection</p>
+    
+    @if (Model.TopBooks.Any())
+    {
+        <div class="mb-5">
+            <h3 class="mb-4 fw-light">✨ Featured Books</h3>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div id="bookCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+                        <div class="carousel-inner rounded-4 shadow-lg overflow-hidden" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                            @for (int i = 0; i < Model.TopBooks.Count; i++)
+                            {
+                                var book = Model.TopBooks[i];
+                                <div class="carousel-item @(i == 0 ? "active" : "")">
+                                    <div class="d-flex align-items-center p-4 text-white">
+                                        <div class="flex-shrink-0 me-4">
+                                            @if (!string.IsNullOrEmpty(book.CoverImage))
+                                            {
+                                                <img src="@book.CoverImage" class="rounded-3 shadow" alt="@book.Title" style="width: 120px; height: 160px; object-fit: cover;">
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-dark rounded-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 160px;">
+                                                    <i class="fas fa-book fa-2x text-light"></i>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h4 class="fw-bold mb-2">@book.Title</h4>
+                                            <p class="mb-2 opacity-75">by @book.Author</p>
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <span class="h5 mb-0 fw-bold">${@book.Price}</span>
+                                                <a asp-page="/Books" class="btn btn-light btn-sm px-3 rounded-pill">
+                                                    <i class="fas fa-arrow-right me-1"></i>Explore
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="carousel-indicators position-absolute" style="bottom: 10px;">
+                            @for (int i = 0; i < Model.TopBooks.Count; i++)
+                            {
+                                <button type="button" data-bs-target="#bookCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" style="width: 8px; height: 8px; border-radius: 50%;"></button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-5">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <h3 class="mb-4">Welcome back, @User.Identity.Name! <i class="fas fa-smile text-warning"></i></h3>
+                        @if (!string.IsNullOrEmpty(Model.CustomerSegment))
+                        {
+                            <p class="text-muted mb-2">You're a <span class="badge bg-primary">@Model.CustomerSegment</span></p>
+                        }
+                        <p class="text-muted mb-4">Here are some books picked just for you</p>
+                        <a asp-page="/Books" class="btn btn-primary btn-lg">
+                            <i class="fas fa-book"></i> Browse All Books
+                        </a>
+                    }
+                    else
+                    {
+                        <h3 class="mb-4">Start Your Reading Journey</h3>
+                        <p class="text-muted mb-4">Browse our collection or sign in to manage books</p>
+                        <a asp-page="/Books" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-book"></i> Browse Books
+                        </a>
+                        <a asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @* AI-Powered Recommendations Section *@
+    @if (Model.HasPersonalizedContent)
+    {
+        @if (Model.RecommendedBooks.Any())
+        {
+            <div class="mb-5">
+                <div class="d-flex align-items-center mb-4">
+                    <h3 class="mb-0 fw-light">Recommended for You</h3>
+                    <small class="text-muted ms-2">AI-powered suggestions</small>
+                </div>
+                <div class="row g-3">
+                    @foreach (var book in Model.RecommendedBooks)
+                    {
+                        <div class="col-md-4 col-lg-2">
+                            <div class="card h-100 border-0 shadow-sm">
+                                @if (!string.IsNullOrEmpty(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                }
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small mb-1">@book.Title</h6>
+                                    <p class="card-text small text-muted mb-1">@book.Author</p>
+                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                    <div class="d-flex gap-1">
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToCart" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-success btn-sm w-100" @(book.Stock <= 0 ? "disabled" : "")>
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        
+        @if (Model.RecentlyViewedBooks.Any())
+        {
+            <div class="mb-5">
+                <h3 class="mb-4 fw-light">Recently Viewed</h3>
+                <div class="row g-3">
+                    @foreach (var book in Model.RecentlyViewedBooks)
+                    {
+                        <div class="col-md-4 col-lg-2">
+                            <div class="card h-100 border-0 shadow-sm">
+                                @if (!string.IsNullOrEmpty(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                }
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small mb-1">@book.Title</h6>
+                                    <p class="card-text small text-muted mb-1">@book.Author</p>
+                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                    <div class="d-flex gap-1">
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToWishlist" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page="/Books" asp-page-handler="AddToCart" class="flex-fill">
+                                            <input type="hidden" name="bookId" value="@book.Id" />
+                                            <button type="submit" class="btn btn-success btn-sm w-100" @(book.Stock <= 0 ? "disabled" : "")>
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        @if (Model.PopularBooks.Any())
+        {
+            <div class="mb-5">
+                <h3 class="mb-4 fw-light">Popular Books</h3>
+                <div class="row g-3">
+                    @foreach (var book in Model.PopularBooks)
+                    {
+                        <div class="col-md-4 col-lg-2">
+                            <div class="card h-100 border-0 shadow-sm">
+                                @if (!string.IsNullOrEmpty(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@book.Title">
+                                }
+                                <div class="card-body p-2">
+                                    <h6 class="card-title small mb-1">@book.Title</h6>
+                                    <p class="card-text small text-muted mb-1">@book.Author</p>
+                                    <p class="text-primary small mb-2">$@book.Price.ToString("F2")</p>
+                                    <div class="text-center">
+                                        <a asp-page="/Books" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    
+    <div class="row g-4 mt-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Wide Selection</h5>
+                    <p class="card-text text-muted">Explore thousands of books across all genres</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-tags fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Best Prices</h5>
+                    <p class="card-text text-muted">Competitive pricing on all our books</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shipping-fast fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Fast Delivery</h5>
+                    <p class="card-text text-muted">Quick and reliable shipping</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
