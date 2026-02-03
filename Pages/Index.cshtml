@@ -67,7 +67,7 @@
                 <div class="card-body p-5">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <h3 class="mb-4">Welcome back, @User.Identity.Name! <i class="fas fa-smile text-warning"></i></h3>
+                        <h3 class="mb-4">Welcome back, @await Component.InvokeAsync("CurrentUser")! <i class="fas fa-smile text-warning"></i></h3>
                         @if (!string.IsNullOrEmpty(Model.CustomerSegment))
                         {
                             <p class="text-muted mb-2">You're a <span class="badge bg-primary">@Model.CustomerSegment</span></p>

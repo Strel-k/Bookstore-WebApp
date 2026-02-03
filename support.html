@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support - BookStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-book-open"></i> BookStore
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="books.html"><i class="fas fa-book"></i> Books</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="wishlist.html"><i class="fas fa-heart"></i> Wishlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cart.html">
+                            <i class="fas fa-shopping-cart"></i> Cart
+                            <span class="badge bg-danger cart-badge" style="display: none;">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="support.html"><i class="fas fa-headset"></i> Support</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login.html"><i class="fas fa-sign-in-alt"></i> Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin.html"><i class="fas fa-cogs"></i> Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="content-wrapper">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h2><i class="fas fa-headset"></i> Customer Support</h2>
+                        <p class="text-muted">Need help? Create a support ticket and our team will assist you.</p>
+
+                        <!-- Create New Ticket -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5><i class="fas fa-plus"></i> Create New Support Ticket</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="supportForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Subject</label>
+                                        <input type="text" id="ticketSubject" class="form-control" placeholder="Brief description of your issue" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Priority</label>
+                                        <select id="ticketPriority" class="form-select">
+                                            <option value="Low">Low - General inquiry</option>
+                                            <option value="Medium" selected>Medium - Standard issue</option>
+                                            <option value="High">High - Urgent issue</option>
+                                            <option value="Critical">Critical - System down</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Message</label>
+                                        <textarea id="ticketMessage" class="form-control" rows="5" 
+                                                  placeholder="Please describe your issue in detail..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Submit Ticket
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- My Tickets -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-ticket-alt"></i> My Support Tickets</h5>
+                            </div>
+                            <div class="card-body" id="ticketsList">
+                                <!-- Tickets will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Help Sidebar -->
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-question-circle"></i> Quick Help</h5>
+                            </div>
+                            <div class="card-body">
+                                <h6>Common Issues:</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-chevron-right text-primary"></i> Order not received</li>
+                                    <li><i class="fas fa-chevron-right text-primary"></i> Payment issues</li>
+                                    <li><i class="fas fa-chevron-right text-primary"></i> Account problems</li>
+                                    <li><i class="fas fa-chevron-right text-primary"></i> Book recommendations</li>
+                                    <li><i class="fas fa-chevron-right text-primary"></i> Technical support</li>
+                                </ul>
+                                
+                                <hr>
+                                
+                                <h6>Response Times:</h6>
+                                <ul class="list-unstyled small">
+                                    <li><span class="badge bg-danger">Critical</span> - Within 1 hour</li>
+                                    <li><span class="badge bg-warning">High</span> - Within 4 hours</li>
+                                    <li><span class="badge bg-info">Medium</span> - Within 24 hours</li>
+                                    <li><span class="badge bg-secondary">Low</span> - Within 48 hours</li>
+                                </ul>
+
+                                <hr>
+
+                                <h6>Contact Information:</h6>
+                                <p class="small">
+                                    <i class="fas fa-envelope"></i> support@bookstore.com<br>
+                                    <i class="fas fa-phone"></i> 1-800-BOOKS-24<br>
+                                    <i class="fas fa-clock"></i> Mon-Fri 9AM-6PM EST
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <i class="fas fa-book"></i> &copy; 2025 BookStore - Your Digital Library
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/support.js"></script>
+</body>
+</html>
